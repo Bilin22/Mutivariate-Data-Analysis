@@ -16,11 +16,11 @@ Tools: Python, pandas, NumPy, SciPy, scikit-learn, factor_analyzer, pingouin, ma
 
 ## 1. Size and Shape in Dry Bean Morphology
 
-`PCA` `correlation structure` `Simpson's paradox` · [Notebook](project1/notebook.ipynb) · [Report](project1/report.pdf)
+[Notebook](project1/notebook.ipynb) · [Report](project1/report.pdf)
 
-> **In short:** 16 shape measurements reduce to four dimensions that explain 95% of the variance, with overall size dominating. Most of the strong correlation between features comes from differences *between* varieties, but one pattern, elongation along the major axis, holds within every variety.
+> **Summary.** 16 shape measurements reduce to four dimensions that explain 95% of the variance, with overall size dominating. Most of the strong correlation between features comes from differences *between* varieties, but one pattern, elongation along the major axis, holds within every variety.
 
-### The question
+### Background and Research Question
 Seed shape is used to identify and grade bean varieties. The [UCI Dry Bean dataset](https://archive.ics.uci.edu/dataset/602/dry+bean+dataset) (Koklu and Ozkan, 2020) measures it from photographs, turning each bean into 16 geometric features. Many of these overlap: area, perimeter and convex area all measure size, for example. I wanted to know two things:
 1. Can the 16 features be replaced by a few interpretable dimensions?
 2. Is their correlation structure a real property of bean shape, or mostly a side effect of mixing seven varieties together?
@@ -36,12 +36,12 @@ Seed shape is used to identify and grade bean varieties. The [UCI Dry Bean datas
 
 Some are in pixels and some are unitless ratios, so all were standardized before analysis.
 
-### What I did
+### Methods
 - **Explored** marginal distributions and pairwise relationships with a corner plot colored by variety. I then compared the pooled correlation matrix with a separate correlation matrix for each variety.
 - **Ran PCA on the pooled data**. I chose the number of components from three angles: variance explained, the gaps between consecutive eigenvalues, and the Kaiser criterion.
 - **Ran PCA within each variety** after standardizing each one separately. This removes differences between varieties and shows what varies *inside* a variety.
 
-### What I found
+### Results
 - **Size and compactness form two opposing blocks.** The size features are highly correlated with each other, and so are the compactness features. The two blocks are negatively correlated: bigger, more elongated beans are less round.
 - **Four components are enough.**
 
@@ -67,10 +67,10 @@ Some are in pixels and some are unitless ratios, so all were standardized before
 </tr>
 </table>
 
-### What it means
+### Discussion
 Bean morphology is low-dimensional. Size drives most of the variation, and shape refines the differences between varieties. More broadly, in grouped data a strong overall correlation can hide weak relationships within each group, so the two levels have to be analyzed separately.
 
-**Limitations and next steps.**
+**Limitations and future work.**
 - The analysis uses only image-derived features, with no genetic or growing-condition data.
 - PCA is linear.
 - The varieties have very different sample sizes, which can affect the within-variety results.
@@ -81,11 +81,11 @@ A mixed-effects or hierarchical model could separate variation within and betwee
 
 ## 2. Latent Structure in Spotify Audio Features
 
-`PCA` `factor analysis` `ICA` `CCA` `bootstrap` · [Notebook](project2/notebook.ipynb) · [Report](project2/report.pdf)
+[Notebook](project2/notebook.ipynb) · [Report](project2/report.pdf)
 
-> **In short:** Spotify's nine audio features come down to three dimensions: how *intense* a track is, how *danceable and upbeat* it feels, and whether it sounds *spoken or live*. Three methods built on different ideas all recover the same three dimensions, and every one holds up under bootstrap resampling.
+> **Summary.** Spotify's nine audio features come down to three dimensions: how *intense* a track is, how *danceable and upbeat* it feels, and whether it sounds *spoken or live*. Three methods built on different ideas all recover the same three dimensions, and every one holds up under bootstrap resampling.
 
-### The question
+### Background and Research Question
 Spotify describes every track with engineered audio features such as energy, danceability and acousticness, and these feed its recommendation and playlist tools. The features clearly overlap, so I asked what simpler structure lies underneath them.
 
 Instead of trusting a single method, I used several that define "structure" differently and checked whether they agree:
@@ -98,7 +98,7 @@ If all three find the same dimensions, those dimensions are likely real.
 ### Data
 The [Kaggle Spotify Tracks dataset](https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset) (Pandya, 2022), collected through the Spotify Web API. It has 114,000 tracks from 114 genres, and 113,999 remain after dropping one incomplete row. I analyzed the nine continuous audio features: danceability, energy, loudness, speechiness, acousticness, instrumentalness, liveness, valence and tempo. Loudness and tempo were min-max scaled to [0, 1] to match the rest.
 
-### What I did
+### Methods
 - **Checked the assumptions first.** The distributions are far from normal:
   - speechiness and instrumentalness are mostly zeros;
   - energy and loudness pile up at high values;
@@ -110,7 +110,7 @@ The [Kaggle Spotify Tracks dataset](https://www.kaggle.com/datasets/maharshipand
 - **FastICA** with three components, a natural fit for strongly non-Gaussian data. Each bootstrap fit was aligned to the reference solution, because ICA components have no fixed sign or order.
 - **CCA** to test whether the features split into two related blocks: *intensity* (energy, loudness, acousticness, instrumentalness) and *expressive* (danceability, valence, speechiness, liveness, tempo).
 
-### What I found
+### Results
 - **Three dimensions.** Only three eigenvalues exceed 1, parallel analysis agrees, and together they explain about 61% of the variance.
 
   | Dimension | Defined by | Interpretation |
@@ -132,10 +132,10 @@ The [Kaggle Spotify Tracks dataset](https://www.kaggle.com/datasets/maharshipand
 
 *Scree plot with cumulative variance. Only three eigenvalues exceed the Kaiser threshold of 1.*
 
-### What it means
+### Discussion
 Despite having nine features, the way a track sounds comes down to three things: intensity, mood and rhythm, and whether it is spoken or live. The strongest evidence is agreement between methods. PCA, factor analysis and ICA make different assumptions and optimize different things, yet they recover the same structure.
 
-**Limitations and next steps.**
+**Limitations and future work.**
 - The features are Spotify's proprietary summaries, not raw acoustic measurements, so the dimensions only mean what those features mean.
 - Mixing 114 genres probably explains much of the non-normality.
 - Genre, popularity and artist were not used.
@@ -146,11 +146,11 @@ The obvious next step is to test whether the same three dimensions hold within i
 
 ## 3. Cardiometabolic Health Profiles in US Adults
 
-`PCA` `factor analysis` `Gaussian mixture models` `robust statistics` · [Notebook](project3/notebook.ipynb) · [Report](project3/report.pdf)
+[Notebook](project3/notebook.ipynb) · [Report](project3/report.pdf)
 
-> **In short:** Ten routine health measurements from NHANES reduce to four related dimensions: body fat, blood pressure, body composition/kidney function, and blood sugar. A Gaussian mixture model finds five recurring health profiles, including a small high-risk group of 157 people. Where people fall depends clearly on age, sex and education.
+> **Summary.** Ten routine health measurements from NHANES reduce to four related dimensions: body fat, blood pressure, body composition/kidney function, and blood sugar. A Gaussian mixture model finds five recurring health profiles, including a small high-risk group of 157 people. Where people fall depends clearly on age, sex and education.
 
-### The question
+### Background and Research Question
 The National Health and Nutrition Examination Survey (NHANES), run by the CDC, combines interviews, physical exams and lab tests to monitor the health of the US population. I asked three connected questions:
 1. What latent cardiometabolic dimensions sit underneath routine health measurements?
 2. Do adults fall into distinct multivariate health profiles?
@@ -167,7 +167,7 @@ The 2013-2014 NHANES cycle: 5,367 adults aged 18-80 ([`nhanes_data.csv`](project
 - **5 demographics:** age (grouped into life stages), sex, race/ethnicity, education, and income (quartiles of the income-to-poverty ratio).
 - **Cleaning:** I recoded "refused" and "don't know" education answers and diastolic readings of 0 (which NHANES documents as failed measurements) as missing. This left 4,294 complete cases. The health measures were standardized.
 
-### What I did
+### Methods
 - **Checked the assumptions.** Most measures are right-skewed, with the heaviest tails in creatinine and glycohemoglobin. Mardia's tests rejected multivariate normality decisively (skewness statistic 225,315.68 on 220 df), so every later model is read as descriptive.
 - **PCA** as the baseline. The Kaiser criterion and parallel analysis (2,000 random datasets) chose the number of components, and bootstrap intervals checked the loadings.
 - **Factor analysis** with principal axis factoring and varimax rotation, to get named, interpretable dimensions. Factorability was checked with Bartlett's test and KMO, and loadings with 300 bootstrap resamples.
@@ -175,7 +175,7 @@ The 2013-2014 NHANES cycle: 5,367 adults aged 18-80 ([`nhanes_data.csv`](project
 - **Compared demographic groups** on mean factor scores and cluster membership.
 - **Stress-tested the covariance** by comparing classical Mahalanobis outliers with robust ones from the minimum covariance determinant (MCD).
 
-### What I found
+### Results
 - **Health varies along four dimensions, not one.** Both retention rules keep four principal components, which explain 69.99% of the variance. After rotation, the four factors are easy to name:
 
   | Factor | Main variables | Meaning |
@@ -214,12 +214,12 @@ The 2013-2014 NHANES cycle: 5,367 adults aged 18-80 ([`nhanes_data.csv`](project
 
 *Rotated factor loadings for the four-factor solution.*
 
-### What it means
+### Discussion
 Cardiometabolic health is not a single scale running from "healthy" to "unhealthy". People differ along several related dimensions and fall into recognizable profiles, and both are patterned by age, sex and education. The method choices follow from the data:
 - There are no natural predictor and outcome blocks, so I did not use CCA or regression.
 - There are no class labels, so I did not use LDA or logistic regression.
 
-**Limitations and next steps.**
+**Limitations and future work.**
 - The analysis is unsupervised and unadjusted, so it describes *who* differs, not *why*.
 - Complete-case analysis may introduce selection bias.
 - The overall KMO of 0.536 means the factor model is a useful approximation rather than a definitive structure.
