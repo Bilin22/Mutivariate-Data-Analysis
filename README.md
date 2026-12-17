@@ -1,3 +1,5 @@
+# Multivariate Data Analysis
+
 | | Data | Question | Methods |
 |---|---|---|---|
 | [**1. Dry Bean**](#1-size-and-shape-in-dry-bean-morphology) | 13,611 beans × 16 shape features | How many dimensions does bean shape really have, and are the correlations real within each variety? | PCA, pooled vs. within-group analysis |
