@@ -1,128 +1,160 @@
-# Multivariate Data Analysis (STA437)
+# Multivariate Data Analysis
 
-Coursework from STA437 *Methods for Multivariate Data* at the University of Toronto. It is three applied projects, each written up as a short report, plus the weekly assignment notebooks. Everything is in Python and Jupyter (written in Google Colab).
+Three applied projects from a University of Toronto course on multivariate data analysis, plus the assignment notebooks I wrote along the way. Each project starts from a real dataset and a question, works through a set of multivariate methods, and ends in a short report. Everything is in Python (pandas, scikit-learn, scipy, factor_analyzer, pingouin).
 
-The projects follow the course from dimension reduction toward latent-variable models and clustering:
-
-| | Dataset | Main methods |
-|---|---|---|
-| [Project 1](#project-1-size-and-shape-structure-in-the-uci-dry-bean-dataset) | UCI Dry Bean (13,611 beans, 16 shape features) | PCA, pooled vs. within-group correlation |
-| [Project 2](#project-2-latent-structure-in-spotify-audio-features) | Spotify Tracks (113,999 tracks, 9 audio features) | PCA, CCA, factor analysis, ICA, bootstrap |
-| [Project 3](#project-3-latent-cardiometabolic-dimensions-and-health-profiles-in-us-adults-nhanes) | NHANES 2013-2014 (4,294 adults, 10 health measures) | PCA, factor analysis, k-means, GMM, robust MCD |
+| | Dataset | Question | Main methods |
+|---|---|---|---|
+| [Project 1](#project-1-size-and-shape-in-dry-bean-morphology) | UCI Dry Bean: 13,611 beans, 16 shape features | Can bean shape be summarized in a few dimensions, and do pooled correlations hold within varieties? | PCA, pooled vs. within-group correlation |
+| [Project 2](#project-2-latent-structure-in-spotify-audio-features) | Spotify Tracks: 113,999 tracks, 9 audio features | What latent dimensions underlie the audio features, and do different methods agree? | PCA, CCA, factor analysis, ICA, bootstrap |
+| [Project 3](#project-3-cardiometabolic-health-profiles-in-us-adults) | NHANES 2013-2014: 4,294 adults, 10 health measures | What cardiometabolic dimensions and profiles exist, and how do they vary by demographic group? | PCA, factor analysis, k-means, GMM, robust MCD |
 
 ## Projects
 
-### Project 1: Size and Shape Structure in the UCI Dry Bean Dataset
+### Project 1: Size and Shape in Dry Bean Morphology
 
 [Notebook](project1/notebook.ipynb) · [Report](project1/report.pdf)
 
-**Background.** Seed shape is tied to how bean varieties are identified and graded. The UCI Dry Bean dataset (Koklu and Ozkan, 2020) turns photos of individual beans into 16 shape measurements, and many of those measurements look like they should overlap.
+> **In short:** 16 image-based shape measurements collapse to about four dimensions, led by overall size. Most of the strong correlation between features comes from differences *between* bean varieties, but one direction of variation (elongation along the major axis) is shared by every variety.
 
-**Question.** Can these 16 measurements be summarized with a few dimensions? And are the strong correlations between them real within each variety, or mostly a result of mixing different varieties together?
+**Background and question.** Seed shape matters for identifying and grading bean varieties. The [UCI Dry Bean dataset](https://archive.ics.uci.edu/dataset/602/dry+bean+dataset) (Koklu and Ozkan, 2020) measures it with computer vision: each bean is photographed and reduced to 16 geometric features. Many of those features obviously overlap. Area, Perimeter and ConvexArea all measure size, for example. So I asked two questions. Can the 16 features be summarized by a few interpretable dimensions? And is the correlation structure a real property of bean shape, or mostly an artifact of pooling seven different varieties?
 
-**Data.** 13,611 beans from seven Turkish varieties (Barbunya, Bombay, Cali, Dermason, Horoz, Seker, Sira), with no missing values. The features cover size (Area, Perimeter, ConvexArea), elongation (MajorAxisLength, MinorAxisLength, AspectRatio, Eccentricity) and compactness (Roundness, Solidity, ShapeFactor ratios). Some are in pixels and others are unitless ratios, so I standardized everything first.
+**Data.** 13,611 beans from seven Turkish varieties (Barbunya, Bombay, Cali, Dermason, Horoz, Seker, Sira), with no missing values. The features fall into three families: size (Area, Perimeter, ConvexArea, EquivDiameter), elongation (MajorAxisLength, MinorAxisLength, AspectRatio, Eccentricity) and compactness (Roundness, Solidity, Extent, ShapeFactor 1-4). Some are in pixels and some are unitless ratios, so everything was standardized.
 
-**Methods.**
-- Exploratory corner plot of five representative features, colored by variety
-- Correlation matrices for the pooled data and for each variety separately
-- PCA on the standardized pooled data, using variance explained, eigenvalue ratios and the Kaiser criterion to pick how many components to keep
-- PCA repeated within each variety after within-variety standardization
+**Approach.**
+- **EDA:** a corner plot of five representative features colored by variety, then the pooled correlation matrix alongside one correlation matrix per variety.
+- **Pooled PCA** on the standardized data. To choose how many components to keep, I used variance explained, the ratio between consecutive eigenvalues, and the Kaiser criterion.
+- **Within-variety PCA:** each variety was standardized separately and given its own PCA, to see whether the main direction of variation is shared once differences between varieties are removed.
 
-<img src="project1/figures/eda_corner_plot.png" width="600">
+<img src="project1/figures/eda_corner_plot.png" width="560">
 
-*Size variables move together almost perfectly; Bombay beans stand apart on size, while the mid-sized varieties overlap.*
+*Size features move almost in lockstep. Bombay beans are much larger than the rest, while the mid-sized varieties (Cali, Barbunya, Horoz, Sira) overlap heavily, so size alone can't separate them.*
 
-**Results.** Size and shape fall into two correlated blocks that are negatively correlated with each other. In the PCA:
-- PC1 explains 55.47% of the variance, PC2 26.43% and PC3 8.01%
-- The first four components together explain 95.02%
-- Three components pass the Kaiser criterion; I kept four because PC4 adds about 5% and has a clear shape interpretation
+**Findings.**
+- **Two correlation blocks.** The size features are highly correlated with each other. So are the roundness, solidity and shape-factor features. The two blocks are negatively correlated: bigger, more elongated beans tend to be less round and compact.
+- **About four dimensions are enough.** PC1 explains 55.47% of the variance, PC2 26.43% and PC3 8.01%. Together the first four explain 95.02%. There are clear gaps between the first three eigenvalues (8.87 → 4.23 → 1.28). Three components pass the Kaiser rule, and I kept a fourth (5.11%) because it has a clear shape meaning.
+- **What the components mean.**
+  - PC1 is a size and elongation axis (MajorAxisLength, Perimeter, Area).
+  - PC2 contrasts width (MinorAxisLength) with elongation (AspectRatio): wider beans are less elongated.
+  - PC3 and PC4 pick up compactness and boundary regularity (Solidity, Extent).
+- **Varieties separate mostly by size.** In the biplot, the varieties spread out along PC1, with Bombay at the far end. PC2 adds a secondary split by shape.
+- **Pooled correlation overstates within-variety structure.** Within each variety the correlations are much weaker. Most of the pooled pattern comes from differences in variety means, a Simpson's paradox-type effect.
+- **One within-variety pattern is shared.** In all seven within-variety PCAs, PC1 is led by MajorAxisLength, with a loading between about 0.33 and 0.38. Elongation is a common mode of variation within every variety, not just a side effect of pooling.
 
-PC1 is mainly size and elongation (MajorAxisLength, Perimeter, Area). PC2 contrasts width (MinorAxisLength) with elongation (AspectRatio). Varieties separate mostly along PC1, with Bombay at the large end.
+<img src="project1/figures/pca_biplot_pc1_pc2.png" width="560">
 
-<img src="project1/figures/pca_biplot_pc1_pc2.png" width="600">
+*Beans projected onto PC1 and PC2, with selected loading arrows. Varieties separate mainly by size along PC1.*
 
-*Beans projected onto the first two principal components, with selected loading arrows. Varieties separate mainly by size along PC1.*
+**Takeaways and limitations.** Bean shape is low-dimensional. Size is the main source of variation, and shape refines the differences between varieties. The project also shows why global structure and within-group structure need to be analyzed separately in grouped data. Limitations: the analysis uses only image-derived features, with no genetic or growing-condition information. PCA is linear. The within-variety results may depend on the very different group sizes. A natural next step would be a hierarchical or mixed-effects model that separates within-variety from between-variety variation explicitly.
 
-Within each variety, the correlations get much weaker, so most of the pooled correlation comes from differences between varieties, a Simpson's paradox-type effect. Even so, PC1 within every variety is led by MajorAxisLength, with loadings stable between roughly 0.33 and 0.38.
-
-**Discussion & limitations.** Size is the main source of variation across beans and shape adds secondary detail. Elongation is a shared pattern within every variety, not just an artifact of pooling. The analysis uses only image-derived features, PCA is linear and may miss nonlinear relationships, and the within-variety results could be sensitive to differences in sample size between varieties.
 ---
 
 ### Project 2: Latent Structure in Spotify Audio Features
 
 [Notebook](project2/notebook.ipynb) · [Report](project2/report.pdf)
 
-**Background.** Spotify describes every track with a set of audio features such as energy, danceability and acousticness. These numbers feed recommendation and playlist tools, but they overlap a lot, so I wanted to see what simpler structure sits underneath them.
+> **In short:** Spotify's nine audio features boil down to three dimensions: intensity, danceability/mood, and spoken/live sound. PCA, factor analysis and ICA all recover the same three, even though each method defines "structure" differently, and the result survives bootstrap resampling.
 
-**Question.** Can the nine audio features be summarized by a few latent dimensions, and do different multivariate methods agree on what those dimensions are?
+**Background and question.** Spotify describes every track with engineered audio features such as energy, danceability and acousticness. Recommendation and playlist tools rely on them. The features overlap a lot, so I wanted to know two things. Is there a simpler latent structure underneath them? And do methods with different goals agree on what it is? PCA explains total variance, factor analysis explains shared covariance, and ICA looks for statistically independent non-Gaussian sources.
 
-**Data.** The Kaggle Spotify Tracks dataset (Pandya, 2022), collected through the Spotify Web API: 114,000 tracks across 114 genres. I used the nine continuous audio features, dropped one row with a missing value (113,999 tracks left), and min-max scaled loudness and tempo onto [0, 1] like the other features.
+**Data.** The [Kaggle Spotify Tracks dataset](https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset) (Pandya, 2022), collected through the Spotify Web API: 114,000 tracks across 114 genres. I analyzed the nine continuous audio features: danceability, energy, loudness, speechiness, acousticness, instrumentalness, liveness, valence and tempo. One incomplete row was dropped, leaving 113,999 tracks. Loudness and tempo were min-max scaled to [0, 1] to match the others.
 
-**Methods.**
-- EDA of the marginal distributions and the correlation matrix
-- Multivariate normality check with Mardia's tests and a Mahalanobis Q-Q plot on a 10,000-track subsample
-- PCA, with the number of components chosen by the Kaiser criterion and parallel analysis
-- Canonical correlation analysis between an "intensity" block and an "expressive" block
-- Factor analysis by principal axis factoring with varimax rotation, checked against promax
-- FastICA with three components
-- Bootstrap resampling to check that the PCA, FA and ICA loadings are stable
+**Approach.**
+- **EDA.** The marginal distributions are far from normal: speechiness and instrumentalness are zero-inflated, energy and loudness pile up at high values, and tempo is multimodal. Correlations are mostly weak to moderate, and the clearest pattern is energy and loudness against acousticness.
+- **Normality check.** I ran Mardia's tests and a Mahalanobis Q-Q plot on a 10,000-track subsample. Normality was strongly rejected (skewness 39.14, kurtosis 150.56, both p ≈ 0). From here on, every method is treated as descriptive, and reliability comes from bootstrap stability instead of normal-theory p-values.
+- **PCA** as the baseline. The number of components was chosen with the Kaiser criterion and with parallel analysis against 2,000 random datasets.
+- **CCA** between an "intensity" block (energy, loudness, acousticness, instrumentalness) and an "expressive" block (danceability, valence, speechiness, liveness, tempo).
+- **Factor analysis.** I used principal axis factoring with varimax rotation, because maximum likelihood assumes normality. Factorability was checked with Bartlett's test and KMO, and the varimax solution was compared with promax.
+- **FastICA** with three components, which suits this strongly non-Gaussian data. Each bootstrap fit was aligned to the reference solution to handle ICA's sign and order ambiguity.
 
-Normality was strongly rejected (Mardia skewness 39.14, kurtosis 150.56, both p-values equal to zero), so I treated the methods as descriptive and relied on bootstrap stability instead of normal-theory inference.
+<img src="project2/figures/pca_scree_plot.png" width="480">
 
-**Results.** The first three principal components explain about 61% of the variance, and both the Kaiser criterion and parallel analysis support keeping three. PCA, FA and ICA then recover much the same three dimensions: an intensity axis (energy and loudness against acousticness), a danceability/valence axis, and a speechiness/liveness axis that reads as spoken-word or live performance. The loadings held up under resampling. Every PC1 and PC2 loading had a 95% bootstrap interval excluding zero, the promax and varimax factors matched with correlations above 0.98, and IC3 lined up almost perfectly with Factor 3 (correlation -0.986). CCA was less useful: the first canonical correlation was only 0.497, so the two blocks I proposed are related but are not the main way the data is organized.
+*Scree plot: only three eigenvalues exceed 1, and parallel analysis agrees. Three components explain about 61% of the variance.*
 
-<img src="project2/figures/loadings_pca_ica_fa.png" width="800">
+**Findings.**
+- **PCA keeps three components.**
+  - PC1 is an *intensity* axis: energy and loudness against acousticness.
+  - PC2 is a *danceability/valence* axis.
+  - PC3 is a *speechiness/liveness* axis, which reads as spoken-word or live recordings.
+  - All nine PC1 and PC2 loadings, and eight of nine PC3 loadings, have 95% bootstrap intervals that exclude zero.
+- **Factor analysis finds the same three factors.** Factorability was only borderline (overall KMO 0.595, with weak per-variable values for speechiness 0.347, liveness 0.471 and danceability 0.491). Even so, the solution was very stable: promax and varimax factors correlate above 0.98, and every loading's bootstrap interval excludes zero.
+- **ICA gives the same picture from a different angle.**
+  - IC3 matches Factor 3 almost exactly (r = -0.986).
+  - IC1 and IC2 are rotations that mix the intensity and danceability factors (correlations of about ±0.67-0.73).
+  - Every bootstrap component correlated 1.00 with its reference component.
+- **CCA was the weakest result.** The first canonical correlation is only 0.497, and r2 through r4 fall off quickly (0.345, 0.184, 0.013). The features are organized by a few dimensions that cut across both blocks, not by two blocks that predict each other.
 
-*Loadings from PCA, FastICA and factor analysis side by side: all three find intensity, danceability/valence and speechiness/liveness dimensions.*
+<img src="project2/figures/loadings_pca_ica_fa.png" width="820">
 
-<img src="project2/figures/pca_scree_plot.png" width="600">
+*Loadings from PCA, FastICA and factor analysis side by side. All three methods recover intensity, danceability/valence and speechiness/liveness dimensions.*
 
-*PCA scree plot: only the first three eigenvalues exceed 1.*
+**Takeaways and limitations.** Three latent dimensions describe how a track sounds: how intense it is, how danceable and positive it feels, and whether it sounds spoken or live. The strongest evidence is that three methods with different goals agree. Limitations: the features are Spotify's proprietary summaries, not direct acoustic measurements, so the dimensions only mean what those features mean. Mixing 114 genres likely drives the non-normality and multimodality. Genre, popularity and artist were left out. An obvious follow-up is to test whether the same three dimensions hold within individual genres.
 
-**Discussion & limitations.** The audio features are Spotify's own engineered summaries, not direct physical measurements, so the dimensions only mean as much as those features do. The dataset mixes many genres, which likely explains the non-normality and multimodality, and linear summaries will miss some of that structure. I also left out genre, popularity and artist information. A natural next step would be to check whether the same three dimensions hold within individual genres.
 ---
 
-### Project 3: Latent Cardiometabolic Dimensions and Health Profiles in U.S. Adults (NHANES)
+### Project 3: Cardiometabolic Health Profiles in US Adults
 
 [Notebook](project3/notebook.ipynb) · [Report](project3/report.pdf)
 
-**Background.** NHANES is a CDC survey that combines interviews, physical exams and lab tests to track the health of the U.S. population. I used the 2013-2014 cycle, which has 5,367 adults aged 18 to 80.
+> **In short:** Ten standard health measures from NHANES reduce to four related dimensions: adiposity, blood pressure, body composition/kidney markers, and blood sugar. A mixture model finds five recurring health profiles, including a small high-risk group. Both the dimensions and the profiles differ clearly by age, sex and education.
 
-**Question.** What latent cardiometabolic dimensions and recurring health profiles describe U.S. adults, and how do they vary by age, sex, race/ethnicity, education and income?
+**Background and question.** The National Health and Nutrition Examination Survey (NHANES), run by the CDC, combines interviews, physical exams and lab tests to track the health of the US population. My central question had three parts. What latent cardiometabolic dimensions underlie routine health measurements? Do adults fall into distinct multivariate health profiles? And how do the dimensions and profiles vary across age, sex, race/ethnicity, education and income?
 
-**Data.** Ten continuous health measures (height, weight, waist, BMI, systolic and diastolic blood pressure, total and HDL cholesterol, creatinine, glycohemoglobin) plus five demographic variables. I recoded invalid education codes and diastolic readings of 0 as missing, kept the 4,294 complete cases, and standardized the health variables.
+**Data.** The 2013-2014 NHANES cycle: 5,367 adults aged 18-80 ([`nhanes_data.csv`](project3/nhanes_data.csv)).
+- **Health variables (10):** height, weight, waist circumference, BMI, systolic and diastolic blood pressure, total and HDL cholesterol, creatinine (kidney function) and glycohemoglobin (long-term blood sugar).
+- **Demographics (5):** age, sex, race/ethnicity, education and income. Age was grouped into life stages and income into quartiles of the income-to-poverty ratio.
+- **Cleaning:** "refused" and "don't know" education codes were treated as missing, and so were diastolic readings of 0, which NHANES documents as measurement failures. That left 4,294 complete cases. The health variables were standardized.
 
-**Methods.**
-- EDA and a multivariate normality check (Mardia's tests, chi-square Q-Q plot of Mahalanobis distances)
-- PCA, with the number of components chosen by the Kaiser criterion and parallel analysis, and bootstrap CIs for loadings
-- Factor analysis (principal axis factoring, varimax rotation) after Bartlett's test and KMO
-- K-means as a benchmark, then Gaussian mixture models compared by BIC
-- Comparison of factor scores and cluster membership across demographic groups
-- Robust outlier detection with the minimum covariance determinant (MCD) as a sensitivity check
+**Approach.**
+- **EDA and normality check.** Most variables are right-skewed, with the heaviest tails in creatinine and glycohemoglobin. Mardia's tests rejected normality decisively (skewness statistic 225,315.68 on 220 df), so every later model is read as descriptive.
+- **PCA**, with the number of components chosen by the Kaiser criterion and parallel analysis (2,000 random datasets), plus bootstrap intervals for the loadings.
+- **Factor analysis**: principal axis factoring with varimax rotation, after Bartlett's test and KMO, with bootstrap checks on the loadings (300 resamples).
+- **Clustering**: k-means as a benchmark, then Gaussian mixture models with 2-5 components and four covariance structures, compared by BIC.
+- **Demographic comparison** of mean factor scores and cluster membership across subgroups.
+- **Robustness check**: classical Mahalanobis outliers compared with robust outliers from the minimum covariance determinant (MCD).
 
-**Results.** Normality was clearly rejected, so I treat the later models as descriptive summaries. Four principal components explained 69.99% of the variance, and the four-factor solution separated into adiposity, blood pressure, a height/creatinine/cholesterol dimension, and a glycemic factor.
+**Findings.**
+- **Four dimensions, not one.** Four PCs explain 69.99% of the variance, and both retention rules agree on four. The rotated factors are easier to name:
+  1. **Adiposity**: weight, waist, BMI.
+  2. **Blood pressure / cardiovascular risk**: systolic, diastolic, total cholesterol.
+  3. **Body composition and biochemistry**: height and creatinine up, cholesterol down.
+  4. **Glycemic**: glycohemoglobin.
+- **Five health profiles.** K-means preferred only two clusters, and those were weakly separated (silhouette 0.199). The best GMM by BIC had five full-covariance components:
 
-<img src="project3/figures/factor_loadings_heatmap.png" width="600">
+  | Cluster | Profile | Size |
+  |---|---|---|
+  | 0 | Intermediate: near average, slightly taller | 1,588 |
+  | 1 | Healthier: lower body size and blood pressure, higher HDL | 1,229 |
+  | 2 | Leaner but metabolically elevated: higher systolic BP and glycohemoglobin | 644 |
+  | 3 | High adiposity | 676 |
+  | 4 | Adverse glycemic/renal: high creatinine and glycohemoglobin | 157 |
 
-*Rotated factor loadings: adiposity, blood pressure, body composition/biochemistry, and glycemic factors.*
-
-The best GMM by BIC had five full-covariance clusters: a healthier profile, an intermediate one, a high-adiposity one, a leaner group with raised blood pressure and glycohemoglobin, and a small group (n = 157) with high creatinine and glycohemoglobin.
+  Cluster 2 is a reminder that metabolic risk isn't limited to the heaviest people.
 
 <img src="project3/figures/gmm_cluster_profiles.png" width="600">
 
-*Standardized mean health profile of each of the five GMM clusters.*
+*Mean standardized health profile of each GMM cluster.*
 
-Age, sex and education showed the clearest differences. Adults aged 60-80 scored higher on the glycemic factor, males scored much higher than females on Factor 3, and the glycemic factor was highest in the lowest education group. Income differences were modest.
+- **The patterns differ across demographic groups.**
+  - **Age:** adults aged 60-80 score markedly higher on the glycemic factor and moderately higher on blood pressure. They are also over-represented in clusters 2 and 4, while younger adults concentrate in the healthier cluster 1.
+  - **Sex:** men score much higher on the body-composition factor.
+  - **Education:** the glycemic factor is highest in the lowest education group and falls as education rises.
+  - **Income:** differences are present but modest.
 
-<img src="project3/figures/factor_scores_by_demographic_group.png" width="500">
+<img src="project3/figures/factor_scores_by_demographic_group.png" width="460">
 
 *Mean factor scores by demographic subgroup.*
 
-**Discussion & limitations.** Cardiometabolic health here does not reduce to one gradient: people differ both along several continuous dimensions and in which profile they fit. The analysis is unsupervised and unadjusted, so it says nothing about causes. Complete-case analysis may add selection bias, the overall KMO of 0.536 was only borderline, and the GMM clusters overlap. MCD flagged 1,058 outliers against 306 under the classical estimate, so the covariance-based results are somewhat sensitive to atypical observations.
+- **Outliers matter more than the classical estimate suggests.** Classical distances flag 306 outliers. Robust MCD distances flag 1,058, including all 306 plus 752 more. Extreme cases inflate the classical covariance and mask other unusual profiles, so the latent dimensions and clusters are somewhat sensitive to these observations.
 
-## Reference: course assignments
+**Takeaways and limitations.** Cardiometabolic health in US adults can't be summarized by a single "healthy vs. unhealthy" scale. People differ along several related dimensions and fall into recognizable profiles, and both are patterned by age, sex and education. The method choices follow the data. There are no natural predictor and outcome blocks, so CCA and regression were not used. There are no class labels, so LDA and logistic regression were not used either. Limitations:
+- The analysis is unsupervised and unadjusted, so it cannot explain *why* the groups differ.
+- Complete-case analysis may introduce selection bias.
+- The overall KMO of 0.536 makes the factor model an approximation.
+- The GMM clusters overlap rather than forming sharply separate groups.
 
-Shorter notebooks from the weekly assignments, in [`reference/`](reference/).
+## Assignments
+
+Shorter notebooks from the course assignments, in [`reference/`](reference/).
 
 | Notebook | Topics |
 |---|---|
@@ -135,14 +167,8 @@ Shorter notebooks from the weekly assignments, in [`reference/`](reference/).
 ## Repository layout
 
 ```
-├── project1/            Dry Bean: notebook.ipynb, report.pdf, figures/
-├── project2/            Spotify:  notebook.ipynb, report.pdf, figures/
-├── project3/            NHANES:   notebook.ipynb, report.pdf, figures/, nhanes_data.csv
-└── reference/           assignment notebooks, named by topic
+├── project1/      Dry Bean: notebook.ipynb, report.pdf, figures/
+├── project2/      Spotify:  notebook.ipynb, report.pdf, figures/
+├── project3/      NHANES:   notebook.ipynb, report.pdf, figures/, nhanes_data.csv
+└── reference/     assignment notebooks, named by topic
 ```
-
-## Running the notebooks
-
-The notebooks were run in Google Colab and are saved with their outputs, so you can read them without running anything. To rerun one locally, remove the `google.colab` / `drive.mount` cell and put the data file next to the notebook. The packages used are `numpy`, `pandas`, `scipy`, `scikit-learn`, `matplotlib`, `seaborn`, `plotly`, `pingouin` and `factor_analyzer`.
-
-Only the NHANES extract is in the repo. The other datasets are public: [UCI Dry Bean](https://archive.ics.uci.edu/dataset/602/dry+bean+dataset) (`dry_bean_data.csv`) and the [Kaggle Spotify Tracks dataset](https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset) (`spotify_data.csv`). The assignment data files (`sd3_data.csv`, `seeds_data.csv`, `diamonds_data.csv`) were provided by the course.
