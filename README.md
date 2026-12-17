@@ -12,7 +12,8 @@ Tools: Python, pandas, NumPy, SciPy, scikit-learn, factor_analyzer, pingouin, ma
 
 ## 1. Size and Shape in Dry Bean Morphology
 
-[Notebook](project1/notebook.ipynb) · [Report](project1/report.pdf)
+- 📓 [Notebook](project1/notebook.ipynb)
+- 📄 [Report](project1/report.pdf)
 
 > **Summary.** This project applies principal component analysis (PCA) to 16 image-derived shape features of 13,611 dry beans from seven varieties (UCI Dry Bean dataset). Four components explain 95.02% of the variance, and the first, an overall size and elongation axis, accounts for 55.47%. Varieties separate mainly by size. Correlations between features are much weaker within each variety than in the pooled data, so most of the pooled structure reflects differences between varieties, a Simpson's paradox-type effect. Even so, elongation along the major axis is the leading source of variation within every variety.
 
@@ -77,7 +78,8 @@ A mixed-effects or hierarchical model could separate variation within and betwee
 
 ## 2. Latent Structure in Spotify Audio Features
 
-[Notebook](project2/notebook.ipynb) · [Report](project2/report.pdf)
+- 📓 [Notebook](project2/notebook.ipynb)
+- 📄 [Report](project2/report.pdf)
 
 > **Summary.** This project compares PCA, factor analysis and independent component analysis (ICA) on nine audio features for 113,999 Spotify tracks spanning 114 genres. All three methods recover the same three latent dimensions: intensity (energy and loudness versus acousticness), danceability/valence, and speechiness/liveness. Together they explain about 61% of the variance. The features are strongly non-normal, so reliability was assessed by bootstrap resampling, and the loadings proved stable. A canonical correlation analysis between proposed "intensity" and "expressive" feature blocks found only a moderate association (first canonical correlation 0.497).
 
@@ -142,7 +144,8 @@ The obvious next step is to test whether the same three dimensions hold within i
 
 ## 3. Cardiometabolic Health Profiles in US Adults
 
-[Notebook](project3/notebook.ipynb) · [Report](project3/report.pdf)
+- 📓 [Notebook](project3/notebook.ipynb)
+- 📄 [Report](project3/report.pdf)
 
 > **Summary.** This project analyzes ten health measurements from 4,294 adults in the 2013-2014 National Health and Nutrition Examination Survey (NHANES). PCA and factor analysis identify four related cardiometabolic dimensions: adiposity, blood pressure, body composition/kidney function and blood sugar, which together explain 69.99% of the variance. A five-component Gaussian mixture model finds recurring health profiles. These range from a healthier group to a small adverse group (n = 157) with high creatinine and glycohemoglobin. Factor scores and profile membership vary most clearly by age, sex and education. A robust minimum covariance determinant (MCD) analysis flagged 1,058 multivariate outliers, compared with 306 under the classical estimate, so the results are somewhat sensitive to atypical observations.
 
