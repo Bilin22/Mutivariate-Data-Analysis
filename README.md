@@ -1,9 +1,3 @@
-# Multivariate Data Analysis
-
-Three applied multivariate analysis projects, each taken from raw data to a written report, plus a set of shorter reference notebooks on individual methods.
-
-The projects share one way of working. I start with a concrete question, check the assumptions before trusting any model, pick methods that fit the structure of the data, and back up results with stability checks (bootstrap, alternative rotations, robust estimators). Those checks matter here because the Spotify and NHANES data are far from multivariate normal.
-
 | | Data | Question | Methods |
 |---|---|---|---|
 | [**1. Dry Bean**](#1-size-and-shape-in-dry-bean-morphology) | 13,611 beans × 16 shape features | How many dimensions does bean shape really have, and are the correlations real within each variety? | PCA, pooled vs. within-group analysis |
@@ -18,7 +12,7 @@ Tools: Python, pandas, NumPy, SciPy, scikit-learn, factor_analyzer, pingouin, ma
 
 [Notebook](project1/notebook.ipynb) · [Report](project1/report.pdf)
 
-> **Summary.** 16 shape measurements reduce to four dimensions that explain 95% of the variance, with overall size dominating. Most of the strong correlation between features comes from differences *between* varieties, but one pattern, elongation along the major axis, holds within every variety.
+> **Summary.** This project applies principal component analysis (PCA) to 16 image-derived shape features of 13,611 dry beans from seven varieties (UCI Dry Bean dataset). Four components explain 95.02% of the variance, and the first, an overall size and elongation axis, accounts for 55.47%. Varieties separate mainly by size. Correlations between features are much weaker within each variety than in the pooled data, so most of the pooled structure reflects differences between varieties, a Simpson's paradox-type effect. Even so, elongation along the major axis is the leading source of variation within every variety.
 
 ### Background and Research Question
 Seed shape is used to identify and grade bean varieties. The [UCI Dry Bean dataset](https://archive.ics.uci.edu/dataset/602/dry+bean+dataset) (Koklu and Ozkan, 2020) measures it from photographs, turning each bean into 16 geometric features. Many of these overlap: area, perimeter and convex area all measure size, for example. I wanted to know two things:
@@ -83,7 +77,7 @@ A mixed-effects or hierarchical model could separate variation within and betwee
 
 [Notebook](project2/notebook.ipynb) · [Report](project2/report.pdf)
 
-> **Summary.** Spotify's nine audio features come down to three dimensions: how *intense* a track is, how *danceable and upbeat* it feels, and whether it sounds *spoken or live*. Three methods built on different ideas all recover the same three dimensions, and every one holds up under bootstrap resampling.
+> **Summary.** This project compares PCA, factor analysis and independent component analysis (ICA) on nine audio features for 113,999 Spotify tracks spanning 114 genres. All three methods recover the same three latent dimensions: intensity (energy and loudness versus acousticness), danceability/valence, and speechiness/liveness. Together they explain about 61% of the variance. The features are strongly non-normal, so reliability was assessed by bootstrap resampling, and the loadings proved stable. A canonical correlation analysis between proposed "intensity" and "expressive" feature blocks found only a moderate association (first canonical correlation 0.497).
 
 ### Background and Research Question
 Spotify describes every track with engineered audio features such as energy, danceability and acousticness, and these feed its recommendation and playlist tools. The features clearly overlap, so I asked what simpler structure lies underneath them.
@@ -148,7 +142,7 @@ The obvious next step is to test whether the same three dimensions hold within i
 
 [Notebook](project3/notebook.ipynb) · [Report](project3/report.pdf)
 
-> **Summary.** Ten routine health measurements from NHANES reduce to four related dimensions: body fat, blood pressure, body composition/kidney function, and blood sugar. A Gaussian mixture model finds five recurring health profiles, including a small high-risk group of 157 people. Where people fall depends clearly on age, sex and education.
+> **Summary.** This project analyzes ten health measurements from 4,294 adults in the 2013-2014 National Health and Nutrition Examination Survey (NHANES). PCA and factor analysis identify four related cardiometabolic dimensions: adiposity, blood pressure, body composition/kidney function and blood sugar, which together explain 69.99% of the variance. A five-component Gaussian mixture model finds recurring health profiles. These range from a healthier group to a small adverse group (n = 157) with high creatinine and glycohemoglobin. Factor scores and profile membership vary most clearly by age, sex and education. A robust minimum covariance determinant (MCD) analysis flagged 1,058 multivariate outliers, compared with 306 under the classical estimate, so the results are somewhat sensitive to atypical observations.
 
 ### Background and Research Question
 The National Health and Nutrition Examination Survey (NHANES), run by the CDC, combines interviews, physical exams and lab tests to monitor the health of the US population. I asked three connected questions:
